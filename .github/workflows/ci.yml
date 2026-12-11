@@ -21,7 +21,7 @@ jobs:
       - name: Check that the container starts
         run: |
           docker run -d --name volunteer-ci -p 127.0.0.1:8000:8000 volunteer-shifts:ci
-          curl --retry 10 --retry-connrefused --retry-delay 2 --fail http://127.0.0.1:8000/health
+          curl --retry 15 --retry-all-errors --retry-delay 2 --max-time 5 --fail http://127.0.0.1:8000/health
       - name: Container logs
         if: always()
         run: docker logs volunteer-ci || true
