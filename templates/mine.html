@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "_shift.html" import shift_card with context %}
+{% block title %}Мои записи · Волонтёрские смены{% endblock %}
+{% block main %}
+<h1 class="page-title">Мои записи</h1>
+{% if shifts %}
+<div class="grid">{% for s in shifts %}{{ shift_card(s, 'mine') }}{% endfor %}</div>
+{% else %}
+<p class="empty">У тебя пока нет записей. <a href="{{ url_for('index') }}">Перейти к расписанию</a></p>
+{% endif %}
+{% endblock %}

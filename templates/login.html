@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Вход · Волонтёрские смены{% endblock %}
+{% block main %}
+<section class="login">
+  <h1>Вход в приложение</h1>
+  <form method="post" class="paper form">
+    <input type="hidden" name="csrf" value="{{ csrf() }}">
+    <label>Логин<input name="login" required autocomplete="username"></label>
+    <label>Пароль<input type="password" name="password" required autocomplete="current-password"></label>
+    <button class="primary">Войти</button>
+    {% if demo %}<p class="hint">Демо-логины: volunteer, volunteer2, organizer.<br>Пароль: <code>volunteer-demo</code>.</p>{% endif %}
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,38 @@
+name: Test, build and package
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -v
+      - name: Build image
+        run: docker build -t volunteer-shifts:ci .
+      - name: Check that the container starts
+        run: |
+          docker run -d --name volunteer-ci -p 127.0.0.1:8000:8000 volunteer-shifts:ci
+          curl --retry 10 --retry-connrefused --retry-delay 2 --fail http://127.0.0.1:8000/health
+      - name: Container logs
+        if: always()
+        run: docker logs volunteer-ci || true
+      - name: Package release image
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          docker tag volunteer-shifts:ci "volunteer-shifts:${GITHUB_REF_NAME}"
+          docker save "volunteer-shifts:${GITHUB_REF_NAME}" | gzip > "volunteer-shifts-${GITHUB_REF_NAME}.tar.gz"
+      - name: Store release image
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@v4
+        with:
+          name: volunteer-shifts-${{ github.ref_name }}
+          path: volunteer-shifts-*.tar.gz

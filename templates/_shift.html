@@ -1,0 +1,27 @@
+{% macro shift_card(s, mode='schedule') %}
+<article class="card">
+  <div class="card-top">
+    <span class="tag">{{ tasks[s.task] }}</span>
+    {% if mode != 'mine' %}
+    <span class="space {{ 'full' if not s.free }}">{{ s.free }} из {{ s.capacity }} мест</span>
+    {% endif %}
+  </div>
+  <h3>{{ s.title }}</h3>
+  <p class="timing">{{ s.starts[8:10] }}.{{ s.starts[5:7] }}.{{ s.starts[:4] }} · {{ s.starts[11:16] }}–{{ s.ends[11:16] }}</p>
+  <p class="place">{{ places[s.place] }}</p>
+  {% if s.reason %}<p class="reason">{{ s.reason }}</p>{% endif %}
+  {% if mode == 'mine' %}
+  <form method="post" action="{{ url_for('cancel', shift_id=s.id) }}">
+    <input type="hidden" name="csrf" value="{{ csrf() }}">
+    <button class="secondary">Отменить запись</button>
+  </form>
+  {% elif s.booked %}<span class="space">Ты записана</span>
+  {% elif s.free %}
+  <form method="post" action="{{ url_for('register', shift_id=s.id) }}">
+    <input type="hidden" name="csrf" value="{{ csrf() }}">
+    <button class="secondary">Записаться</button>
+  </form>
+  {% else %}<span class="space full">Мест нет</span>
+  {% endif %}
+</article>
+{% endmacro %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Панель организатора · Волонтёрские смены{% endblock %}
+{% block main %}
+<h1 class="page-title">Панель организатора</h1>
+<div class="dashboard">
+  <section class="paper">
+    <h2>Добавить смену</h2>
+    <form method="post" class="form">
+      <input type="hidden" name="csrf" value="{{ csrf() }}">
+      <label>Название<input name="title" minlength="2" maxlength="90" required></label>
+      <div class="fields">
+        <label>Задача<select name="task">{% for key, label in tasks.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select></label>
+        <label>Место<select name="place">{% for key, label in places.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select></label>
+        <label>Начало<input type="datetime-local" name="starts" required></label>
+        <label>Окончание<input type="datetime-local" name="ends" required></label>
+      </div>
+      <label>Вместимость<input type="number" name="capacity" min="1" max="100" value="1" required></label>
+      <button class="primary">Добавить в расписание</button>
+    </form>
+  </section>
+  <section class="paper roster">
+    <h2>Заполняемость смен</h2>
+    {% for s in shifts %}
+    <article>
+      <div class="card-top"><h3>{{ s.title }}</h3><span class="space {{ 'full' if not s.free }}">{{ s.free }} из {{ s.capacity }} мест</span></div>
+      <p class="timing">{{ s.starts[8:10] }}.{{ s.starts[5:7] }}.{{ s.starts[:4] }} · {{ s.starts[11:16] }}–{{ s.ends[11:16] }}</p>
+      {% if names.get(s.id) %}<p>{{ names[s.id]|join(', ') }}</p>{% endif %}
+    </article>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

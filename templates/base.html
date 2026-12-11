@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Расписание смен и подбор для волонтёров">
+  <title>{% block title %}Волонтёрские смены{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="{{ url_for('index') }}"><span class="mark" aria-hidden="true">✦</span> Волонтёрские смены</a>
+    {% if g.user %}
+    <nav aria-label="Основное меню">
+      {% if g.user.role == 'volunteer' %}
+      <a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>Расписание</a>
+      <a href="{{ url_for('mine') }}" {% if request.endpoint == 'mine' %}aria-current="page"{% endif %}>Мои записи</a>
+      {% else %}
+      <a href="{{ url_for('organizer') }}" aria-current="page">Панель организатора</a>
+      {% endif %}
+    </nav>
+    <div class="account">
+      <span>{{ g.user.name }}</span>
+      <form method="post" action="{{ url_for('logout') }}">
+        <input type="hidden" name="csrf" value="{{ csrf() }}">
+        <button class="ghost">Выйти</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+</header>
+<main class="wrap">
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+  <div class="notice {{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</div>
+  {% endfor %}
+  {% block main %}{% endblock %}
+</main>
+</body>
+</html>
